@@ -219,7 +219,7 @@ details.termos .cl{font-size:14px;margin:10px 0}
 <script>
 const ARTIFACT_URL = location.origin + location.pathname;
 const ZAP = "5562982123279";
-const ITENS_PADRAO = ["Ensaio de até 1 hora","1 local ou ambiente","Sem troca de roupa","Direção de poses durante o ensaio","Todas as fotos editadas, após pré-seleção técnica (Cláusula 3ª)","5 fotos prévias em até 24h após o ensaio","Galeria digital em alta resolução","Entrega em até 20 dias úteis"];
+const ITENS_PADRAO = ["Ensaio de até 1 hora","1 local ou ambiente","Sem troca de roupa","Direção de poses durante o ensaio","Todas as fotos editadas (a Dupla Captura faz uma pré-seleção técnica; você não precisa escolher fotos)","5 fotos prévias em até 24h após o ensaio","Galeria digital em alta resolução","Entrega em até 20 dias úteis"];
 const $ = s => document.querySelector(s);
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const md = s => esc(s).replace(/\*\*(.+?)\*\*/g, "<b>$1</b>");
@@ -254,7 +254,7 @@ async function decode(h){
 const CL = [
  ["1ª","Do objeto",["O presente contrato tem por objeto a prestação de serviços fotográficos de ensaio gestante pela CONTRATADA ao CONTRATANTE, conforme o pacote e as informações descritos nas seções 2 a 4 deste documento."]],
  ["2ª","Dos prazos de entrega",["As 5 (cinco) fotos prévias serão entregues em até 24 (vinte e quatro) horas após o ensaio. As demais fotografias editadas serão entregues em até 20 (vinte) dias úteis, contados do dia seguinte ao ensaio, por meio de galeria digital ou link para download."]],
- ["3ª","Da pré-seleção e da edição das imagens",["O CONTRATANTE receberá todas as fotos do ensaio, editadas. Antes da edição, a CONTRATADA faz apenas uma pré-seleção técnica, retirando fotos repetidas, tremidas, desfocadas ou testes de luz. A edição segue o estilo da CONTRATADA e inclui ajustes de cor, luz e retoques leves de pele (como manchas temporárias). Alterações no formato do corpo não fazem parte do serviço, e não são entregues arquivos brutos (sem edição)."]],
+ ["3ª","Da pré-seleção e da edição das imagens",["O CONTRATANTE não precisa selecionar fotografias. Receberá todas as fotos do ensaio, editadas. Antes da edição, a CONTRATADA faz apenas uma pré-seleção técnica, retirando fotos repetidas, tremidas, desfocadas ou testes de luz. A edição segue o estilo da CONTRATADA e inclui ajustes de cor, luz e retoques leves de pele (como manchas temporárias). Alterações no formato do corpo não fazem parte do serviço, e não são entregues arquivos brutos (sem edição)."]],
  ["4ª","Da reserva da data",["O pagamento da entrada, junto com a assinatura deste contrato, garante a reserva exclusiva da data e do horário do ensaio. Sem esses dois requisitos, a data não fica bloqueada na agenda da CONTRATADA."]],
  ["5ª","Do atraso no pagamento",["Em caso de atraso no pagamento, incidirão multa de 2% (dois por cento) sobre o valor devido, juros de mora de 1% (um por cento) ao mês e correção monetária. A CONTRATADA poderá reter a entrega das fotografias até a quitação integral do contrato."]],
  ["6ª","Da remarcação",["O CONTRATANTE poderá solicitar 1 (uma) remarcação sem custo, com antecedência mínima de 5 (cinco) dias, sujeita à disponibilidade de agenda. Remarcações adicionais ou com menos de 5 (cinco) dias de antecedência serão avaliadas pela CONTRATADA e poderão gerar taxa, informada previamente."]],
