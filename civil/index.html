@@ -65,6 +65,7 @@ details.termos .cl{font-size:14px;margin:10px 0}
 .adrow{display:grid;grid-template-columns:1fr 110px;gap:8px;align-items:center;margin-top:8px}
 .adrow .b{grid-column:1/-1;display:flex;justify-content:space-between;align-items:center;font-size:14px}
 .linkbox{word-break:break-all;font-size:12px;background:#FCFAFB;border:1px dashed var(--malva2);border-radius:9px;padding:10px;margin-top:8px;max-height:110px;overflow:auto}
+.fixo{flex:none;width:20px;height:20px;margin-top:3px;border-radius:4px;background:var(--vinho);color:#fff;font-size:12px;display:flex;align-items:center;justify-content:center}
 .hide{display:none!important}
 #render{position:absolute;left:-10000px;top:0;background:#fff}
 </style>
@@ -89,7 +90,7 @@ details.termos .cl{font-size:14px;margin:10px 0}
 
   <div class="card">
     <span class="n">02</span><h2>Serviços contratados</h2><hr class="pont">
-    <p class="muted" style="margin:0 0 6px">Opcional: marque o que a cliente já fechou e ajuste valores se precisar. No link, ela pode marcar ou desmarcar os serviços.</p>
+    <p class="muted" style="margin:0 0 6px">Marque o que a cliente já fechou e ajuste valores se precisar. No link, ela não consegue desmarcar o que você marcou; só pode acrescentar os outros serviços.</p>
     <div id="svcs"></div>
   </div>
 
@@ -139,7 +140,7 @@ details.termos .cl{font-size:14px;margin:10px 0}
 
   <div class="card">
     <span class="n">01</span><h2>Seus serviços</h2><hr class="pont">
-    <p class="muted" style="margin:0 0 4px">Marque os serviços que você contratou:</p>
+    <p class="muted" style="margin:0 0 4px" id="c_svDica">Marque os serviços que você contratou:</p>
     <div id="c_svcs"></div>
     <div class="pac" style="margin-top:12px"><div class="l"><span class="nm" id="c_pacNome"></span><span class="vl" id="c_pacVal"></span></div><ul id="c_itens"></ul></div>
     <div id="c_ads" style="margin-top:10px"></div>
@@ -330,9 +331,11 @@ function iniciarCliente(dados){
   if(!store.get(chaveAbriu)){ store.set(chaveAbriu,"1"); avisar({evento:"abriu",cliente:D.n,pacote:D.p+" ("+D.sv.map(x=>x.nome).join(", ")+")",total:brl(D.t)}); }
   if(D.n) $("#olaTit").textContent=`Oi, ${D.n}! Que alegria ter você com a gente`;
   $("#c_pacNome").textContent=D.p;
-  $("#c_svcs").innerHTML=D.todos.map(x=>`<label class="opt${D.sv.some(y=>y.k===x.k)?" sel":""}"><input type="checkbox" class="c_sv" value="${x.k}" ${D.sv.some(y=>y.k===x.k)?"checked":""}><span style="flex:1"><b>${esc(x.nome)}</b><br><span class="muted">${esc(x.dur)}</span></span><b style="white-space:nowrap">${brl(x.v)}</b></label>`).join("");
+  D.lock=D.sv.map(x=>x.k);
+  $("#c_svcs").innerHTML=D.todos.map(x=>{const fixo=D.lock.includes(x.k); return `<label class="opt${fixo?" sel":""}"${fixo?' style="cursor:default"':""}>${fixo?`<input type="checkbox" class="c_sv" value="${x.k}" checked disabled hidden><span class="fixo">✓</span>`:`<input type="checkbox" class="c_sv" value="${x.k}">`}<span style="flex:1"><b>${esc(x.nome)}</b><br><span class="muted">${fixo?"Combinado com a Dupla Captura":esc(x.dur)}</span></span><b style="white-space:nowrap">${brl(x.v)}</b></label>`;}).join("");
   $("#c_itens").innerHTML=D.i.map(s=>`<li>${md(s)}</li>`).join("");
   document.querySelectorAll(".c_sv").forEach(i=>i.addEventListener("change",()=>{ i.closest(".opt").classList.toggle("sel",i.checked); atualizarServicos(); }));
+  if(D.lock.length) $("#c_svDica").textContent=D.lock.length<D.todos.length?"Estes são os serviços combinados. Se quiser, você pode acrescentar:":"Estes são os serviços combinados:";
   atualizarServicos();
   $("#c_ads").innerHTML=D.a.length?D.a.map(a=>`<div class="extra"><span>${a.b?'<span class="tag">Brinde</span>':""}${esc(a.d)}</span><span>${brl(a.v)}</span></div>`).join(""):"";
   $("#f_parc").innerHTML=Array.from({length:12},(_,k)=>`<option value="${k+1}">${k+1}x</option>`).join("");
