@@ -89,7 +89,7 @@ details.termos .cl{font-size:14px;margin:10px 0}
 
   <div class="card">
     <span class="n">02</span><h2>Serviços contratados</h2><hr class="pont">
-    <p class="muted" style="margin:0 0 6px">Marque o que a cliente fechou. O valor pode ser ajustado.</p>
+    <p class="muted" style="margin:0 0 6px">Opcional: marque o que a cliente já fechou e ajuste valores se precisar. No link, ela pode marcar ou desmarcar os serviços.</p>
     <div id="svcs"></div>
   </div>
 
@@ -139,7 +139,9 @@ details.termos .cl{font-size:14px;margin:10px 0}
 
   <div class="card">
     <span class="n">01</span><h2>Seus serviços</h2><hr class="pont">
-    <div class="pac"><div class="l"><span class="nm" id="c_pacNome"></span><span class="vl" id="c_pacVal"></span></div><ul id="c_itens"></ul></div>
+    <p class="muted" style="margin:0 0 4px">Marque os serviços que você contratou:</p>
+    <div id="c_svcs"></div>
+    <div class="pac" style="margin-top:12px"><div class="l"><span class="nm" id="c_pacNome"></span><span class="vl" id="c_pacVal"></span></div><ul id="c_itens"></ul></div>
     <div id="c_ads" style="margin-top:10px"></div>
     <div class="aviso"><b>Valor total: <span id="c_total"></span></b></div>
   </div>
@@ -228,13 +230,14 @@ const b64u={ enc(u8){ let s=""; u8.forEach(c=>s+=String.fromCharCode(c)); return
 async function streamBytes(u8,ts){ const st=new Blob([u8]).stream().pipeThrough(ts); return new Uint8Array(await new Response(st).arrayBuffer()); }
 const PAD={p:"Casamento civil",x:"duplacaptura@gmail.com"};
 function compactar(d){ const o={};
-  if(d.n)o.n=d.n; o.s=d.sv.map(x=>x.k).join(""); const vv={}; d.sv.forEach(x=>{const p=SERV.find(y=>y.k===x.k); if(p.v!==x.v)vv[x.k]=x.v;}); if(Object.keys(vv).length)o.w=vv;
+  if(d.n)o.n=d.n; o.s=d.sv.map(x=>x.k).join(""); const vv={}; (d.todos||d.sv).forEach(x=>{const p=SERV.find(y=>y.k===x.k); if(p.v!==x.v)vv[x.k]=x.v;}); if(Object.keys(vv).length)o.w=vv;
   if(d.a.length)o.a=d.a.map(a=>a.b?[a.d]:[a.d,a.v]);
   if(d.x!==PAD.x)o.x=d.x; return o; }
 function expandir(o){ const sel={}; (o.s||"").split("").forEach(k=>{const p=SERV.find(y=>y.k===k); if(p)sel[k]=(o.w&&o.w[k]!==undefined)?o.w[k]:p.v;});
-  const sv=montarServicos(sel); const pv=sv.reduce((t,x)=>t+x.v,0);
+  const todos=SERV.map(x=>({k:x.k,nome:x.nome,dur:x.dur,v:(o.w&&o.w[x.k]!==undefined)?o.w[x.k]:x.v}));
+  const sv=todos.filter(x=>sel[x.k]!==undefined); const pv=sv.reduce((t,x)=>t+x.v,0);
   const a=(o.a||[]).map(x=>x.length===1?{d:x[0],v:0,b:true}:{d:x[0],v:x[1],b:false});
-  return {n:o.n||"",p:PAD.p,sv,pv,i:ITENS_PADRAO,a,t:pv+a.reduce((t,x)=>t+x.v,0),x:o.x??PAD.x}; }
+  return {n:o.n||"",p:PAD.p,todos,sv,pv,i:ITENS_PADRAO,a,t:pv+a.reduce((t,x)=>t+x.v,0),x:o.x??PAD.x}; }
 async function encode(d){ const raw=new TextEncoder().encode(JSON.stringify(compactar(d)));
   if(window.CompressionStream){ try{ return "z"+b64u.enc(await streamBytes(raw,new CompressionStream("deflate-raw"))); }catch(e){} }
   return "b"+b64u.enc(raw); }
@@ -293,8 +296,9 @@ function iniciarPainel(){
   $("#gerar").onclick=async()=>{
     const pix=$("#p_pix").value.trim(); store.set("dc_pix",pix);
     const total=calcTotal();
-    const sv=lerSvcs(); if(!sv.length){ alertaPainel("Marque pelo menos um serviço."); return; } alertaPainel("");
-    const dados={n:$("#p_nome").value.trim(),p:PAD.p,sv,pv:sv.reduce((t,x)=>t+x.v,0),i:ITENS_PADRAO,a:lerAds(),t:total,x:pix};
+    const sv=lerSvcs(); alertaPainel("");
+    const todos=[...document.querySelectorAll(".svrow")].map(r=>{const p=SERV.find(y=>y.k===r.dataset.k); return {k:p.k,nome:p.nome,dur:p.dur,v:Number(r.querySelector(".s_val").value||0)};});
+    const dados={n:$("#p_nome").value.trim(),p:PAD.p,todos,sv,pv:sv.reduce((t,x)=>t+x.v,0),i:ITENS_PADRAO,a:lerAds(),t:total,x:pix};
     const link=ARTIFACT_URL+"#"+(await encode(dados));
     const nome=dados.n?`Oi, ${dados.n}! `:"Oi! ";
     const msg=`${nome}Que alegria ter você com a gente! 🤍\n\nAqui está o link do seu contrato. É só preencher seus dados, baixar o PDF e assinar pelo gov.br (precisa de conta gov.br nível prata ou ouro):\n\n${link}\n\nDepois de assinar, me envie o arquivo assinado por aqui. Qualquer dúvida, estou à disposição!`;
@@ -312,18 +316,25 @@ function avisar(dados){ try{ fetch(AVISOS_URL,{method:"POST",mode:"no-cors",keep
 
 // ---------- CLIENTE ----------
 let D=null;
+function atualizarServicos(){
+  const ks=[...document.querySelectorAll(".c_sv:checked")].map(i=>i.value);
+  D.sv=D.todos.filter(x=>ks.includes(x.k)); D.pv=D.sv.reduce((t,x)=>t+x.v,0); D.t=D.pv+D.a.reduce((t,x)=>t+x.v,0);
+  $("#c_pacVal").textContent=brl(D.pv); $("#c_total").textContent=brl(D.t);
+  document.querySelectorAll(".v30").forEach(e=>e.textContent=brl(D.t*.3));
+  document.querySelectorAll(".v50").forEach(e=>e.textContent=brl(D.t*.5));
+  $("#boxMk").classList.toggle("hide",!ks.includes("m")); $("#boxEn").classList.toggle("hide",!ks.includes("e"));
+}
 function iniciarCliente(dados){
   D=dados; $("#cliente").classList.remove("hide");
   const chaveAbriu="dc_abriu_"+location.hash.slice(1,60);
   if(!store.get(chaveAbriu)){ store.set(chaveAbriu,"1"); avisar({evento:"abriu",cliente:D.n,pacote:D.p+" ("+D.sv.map(x=>x.nome).join(", ")+")",total:brl(D.t)}); }
   if(D.n) $("#olaTit").textContent=`Oi, ${D.n}! Que alegria ter você com a gente`;
-  $("#c_pacNome").textContent=D.p; $("#c_pacVal").textContent=brl(D.pv);
-  $("#c_itens").innerHTML=D.sv.map(x=>`<li><b>${esc(x.nome)}</b> · ${esc(x.dur)} — ${brl(x.v)}</li>`).join("")+D.i.map(s=>`<li>${md(s)}</li>`).join("");
-  $("#boxMk").classList.toggle("hide",!D.sv.some(x=>x.k==="m")); $("#boxEn").classList.toggle("hide",!D.sv.some(x=>x.k==="e"));
+  $("#c_pacNome").textContent=D.p;
+  $("#c_svcs").innerHTML=D.todos.map(x=>`<label class="opt${D.sv.some(y=>y.k===x.k)?" sel":""}"><input type="checkbox" class="c_sv" value="${x.k}" ${D.sv.some(y=>y.k===x.k)?"checked":""}><span style="flex:1"><b>${esc(x.nome)}</b><br><span class="muted">${esc(x.dur)}</span></span><b style="white-space:nowrap">${brl(x.v)}</b></label>`).join("");
+  $("#c_itens").innerHTML=D.i.map(s=>`<li>${md(s)}</li>`).join("");
+  document.querySelectorAll(".c_sv").forEach(i=>i.addEventListener("change",()=>{ i.closest(".opt").classList.toggle("sel",i.checked); atualizarServicos(); }));
+  atualizarServicos();
   $("#c_ads").innerHTML=D.a.length?D.a.map(a=>`<div class="extra"><span>${a.b?'<span class="tag">Brinde</span>':""}${esc(a.d)}</span><span>${brl(a.v)}</span></div>`).join(""):"";
-  $("#c_total").textContent=brl(D.t);
-  document.querySelectorAll(".v30").forEach(e=>e.textContent=brl(D.t*.3));
-  document.querySelectorAll(".v50").forEach(e=>e.textContent=brl(D.t*.5));
   $("#f_parc").innerHTML=Array.from({length:12},(_,k)=>`<option value="${k+1}">${k+1}x</option>`).join("");
   $("#clausulasTxt").innerHTML=clausulasHTML();
   document.querySelectorAll(".opt input").forEach(i=>i.addEventListener("change",()=>{
@@ -349,6 +360,7 @@ function coletar(){
   if(f.conj.split(/\s+/).length<2)erros.push("nome completo do cônjuge");
   if(!f.data)erros.push("data do casamento");
   if(f.local.length<4)erros.push("cartório");
+  if(!D.sv.length)erros.push("pelo menos um serviço");
   if(!f.pag)erros.push("forma de pagamento");
   if(!f.img)erros.push("autorização de imagem");
   if(!f.d1||!f.d2)erros.push("as duas declarações");
