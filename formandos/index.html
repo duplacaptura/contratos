@@ -331,7 +331,7 @@ function iniciarPainel(){
     const dados={n:$("#p_nome").value.trim(),p:PAD.p,keys,vals,g:Number($("#p_grupo").value),sv,a:lerAds(),t:total,x:pix};
     const link=ARTIFACT_URL+"#"+(await encode(dados));
     const ola=dados.n?`Oi, ${dados.n}!`:"Oi!";
-    const msg=`${ola} Segue o link do nosso contrato, em caso de dúvidas durante o processo, pode me chamar por aqui! 🤍\n\nO processo é simples, só preencher seus dados, baixar o PDF e assinar pelo gov.br (tem todas instruções no link):\n\n${link}\n\n> Caso o formando seja menor de idade, o contrato deve ser preenchido e assinado pelo responsável legal (pai, mãe ou responsável), com os dados e a conta gov.br dele.\n\nQuando finalizar a assinatura, pode nos encaminhar o documento por aqui mesmo!`;
+    const msg=`${ola} Segue o link do nosso contrato, em caso de dúvidas durante o processo, pode me chamar por aqui! 🤍\n\nO processo é simples, só preencher seus dados, baixar o PDF e assinar pelo gov.br (tem todas instruções no link):\n\n${link}\n\n> Caso o formando seja menor de idade, o preenchimento e a assinatura do contrato devem ser feitos pelo responsável legal, com a sua conta gov.br.\n\nQuando finalizar a assinatura, pode nos encaminhar o documento por aqui mesmo!`;
     $("#linkTxt").textContent=link;
     $("#zap").href="https://wa.me/?text="+encodeURIComponent(msg);
     $("#ver").href=link;
