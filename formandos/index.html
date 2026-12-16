@@ -86,6 +86,7 @@ details.termos .cl{font-size:14px;margin:10px 0}
     <span class="n">01</span><h2>Cliente</h2><hr class="pont">
     <label for="p_nome">Primeiro nome do formando/cliente (para a mensagem)</label>
     <input type="text" id="p_nome" placeholder="Ex.: Karla">
+    <label class="opt" style="margin-top:10px"><input type="checkbox" id="p_menor"><span>Formando menor de idade: incluir na mensagem que o responsável deve preencher e assinar</span></label>
   </div>
 
   <div class="card">
@@ -330,8 +331,8 @@ function iniciarPainel(){
     const keys=painelKeys(), vals=painelVals(), sv=precificar(keys,vals);
     const dados={n:$("#p_nome").value.trim(),p:PAD.p,keys,vals,g:Number($("#p_grupo").value),sv,a:lerAds(),t:total,x:pix};
     const link=ARTIFACT_URL+"#"+(await encode(dados));
-    const nome=dados.n?`Oi, ${dados.n}! `:"Oi! ";
-    const msg=`${nome}Que alegria ter você com a gente! 🤍\n\nAqui está o link do seu contrato. É só preencher seus dados, baixar o PDF e assinar pelo gov.br (precisa de conta gov.br nível prata ou ouro):\n\n${link}\n\nDepois de assinar, me envie o arquivo assinado por aqui. Qualquer dúvida, estou à disposição!`;
+    const ola=dados.n?`Oi, ${dados.n}!`:"Oi!";
+    const msg=`${ola} Segue o link do nosso contrato, em caso de dúvidas durante o processo, pode me chamar por aqui! 🤍\n\nO processo é simples, só preencher seus dados, baixar o PDF e assinar pelo gov.br (tem todas instruções no link):\n\n${link}\n\n${$("#p_menor").checked?"Como o formando é menor de idade, o contrato deve ser preenchido e assinado pelo responsável legal (pai, mãe ou responsável), com os dados e a conta gov.br dele.\n\n":""}Quando finalizar a assinatura, pode nos encaminhar o documento por aqui mesmo!`;
     $("#linkTxt").textContent=link;
     $("#zap").href="https://wa.me/?text="+encodeURIComponent(msg);
     $("#ver").href=link;

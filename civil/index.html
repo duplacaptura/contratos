@@ -301,8 +301,8 @@ function iniciarPainel(){
     const todos=[...document.querySelectorAll(".svrow")].map(r=>{const p=SERV.find(y=>y.k===r.dataset.k); return {k:p.k,nome:p.nome,dur:p.dur,v:Number(r.querySelector(".s_val").value||0)};});
     const dados={n:$("#p_nome").value.trim(),p:PAD.p,todos,sv,pv:sv.reduce((t,x)=>t+x.v,0),i:ITENS_PADRAO,a:lerAds(),t:total,x:pix};
     const link=ARTIFACT_URL+"#"+(await encode(dados));
-    const nome=dados.n?`Oi, ${dados.n}! `:"Oi! ";
-    const msg=`${nome}Que alegria ter você com a gente! 🤍\n\nAqui está o link do seu contrato. É só preencher seus dados, baixar o PDF e assinar pelo gov.br (precisa de conta gov.br nível prata ou ouro):\n\n${link}\n\nDepois de assinar, me envie o arquivo assinado por aqui. Qualquer dúvida, estou à disposição!`;
+    const ola=dados.n?`Oi, ${dados.n}!`:"Oi!";
+    const msg=`${ola} Segue o link do nosso contrato, em caso de dúvidas durante o processo, pode me chamar por aqui! 🤍\n\nO processo é simples, só preencher seus dados, baixar o PDF e assinar pelo gov.br (tem todas instruções no link):\n\n${link}\n\nQuando finalizar a assinatura, pode nos encaminhar o documento por aqui mesmo!`;
     $("#linkTxt").textContent=link;
     $("#zap").href="https://wa.me/?text="+encodeURIComponent(msg);
     $("#ver").href=link;
