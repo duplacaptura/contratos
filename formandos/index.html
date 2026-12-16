@@ -163,7 +163,7 @@ details.termos .cl{font-size:14px;margin:10px 0}
     <span class="n">03</span><h2>Formando e sessão</h2><hr class="pont">
     <label class="opt"><input type="checkbox" id="f_eu"><span>Eu sou o próprio formando</span></label>
     <div id="boxForm"><label for="f_form">Nome completo do formando *</label><input type="text" id="f_form"></div>
-    <div class="row"><div><label for="f_curso">Curso ou série *</label><input type="text" id="f_curso" placeholder="Ex.: Direito, 3º ano"></div>
+    <div class="row"><div><label for="f_curso">Curso *</label><input type="text" id="f_curso" placeholder="Ex.: Direito"></div>
     <div><label for="f_inst">Instituição *</label><input type="text" id="f_inst"></div></div>
     <div id="boxEns" class="hide">
       <h3 style="font-family:Questrial;font-weight:400;font-size:13px;letter-spacing:.15em;text-transform:uppercase;color:var(--vinho2);margin:18px 0 0">Ensaio pré-formatura</h3>
@@ -405,7 +405,7 @@ function coletar(){
   if(f.end.length<8)erros.push("endereço");
   if(f.eu) f.form=f.nome;
   if(f.form.split(/\s+/).length<2)erros.push("nome completo do formando");
-  if(!f.curso)erros.push("curso ou série");
+  if(!f.curso)erros.push("curso");
   if(!f.inst)erros.push("instituição");
   if(D.keys.includes("c")&&!f.cdata)erros.push("data da colação");
   if(!D.sv.length)erros.push("pelo menos um serviço (pacote ou pós-colação)");
@@ -448,7 +448,7 @@ function contratoHTML(f){
   <tr><td>Deslocamento para fora de Goiânia</td><td>Sob consulta</td></tr></table></div>
   <div class="bl pg"><h2><span class="n">03</span>Formando e sessão</h2><hr class="pt"><table class="dd">
   <tr><td>Formando</td><td>${esc(f.form)}${f.eu?" (o próprio CONTRATANTE)":""}</td></tr>
-  <tr><td>Curso ou série</td><td>${esc(f.curso)}</td></tr><tr><td>Instituição</td><td>${esc(f.inst)}</td></tr>
+  <tr><td>Curso</td><td>${esc(f.curso)}</td></tr><tr><td>Instituição</td><td>${esc(f.inst)}</td></tr>
   ${D.keys.some(k=>k==="1"||k==="2")?`<tr><td>Ensaio: data</td><td>${f.data?fdata(f.data):'A combinar por escrito'}</td></tr><tr><td>Ensaio: horário</td><td>${f.hora?esc(f.hora):'A combinar por escrito'}</td></tr>
   <tr><td>Ensaio: local</td><td>${f.local?esc(f.local):'A combinar por escrito'}</td></tr><tr><td>Tipo de local</td><td>${linha(f.tipo)}</td></tr><tr><td>Acompanhantes</td><td>${linha(f.acomp)}</td></tr>`:""}
   ${D.keys.includes("c")?`<tr><td>Colação: data</td><td>${fdata(f.cdata)}</td></tr><tr><td>Colação: horário</td><td>${f.chora?esc(f.chora):'A combinar por escrito'}</td></tr><tr><td>Colação: local</td><td>${f.clocal?esc(f.clocal):'A combinar por escrito'}</td></tr>`:""}
